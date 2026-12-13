@@ -41,3 +41,7 @@ cargo run -p rigmeld-cli -- doctor
 # Export JSON Schema for IDE autocomplete in TOML manifests
 cargo run -p rigmeld-cli -- schema
 ```
+
+## Development Note
+
+Parts of this codebase were developed with the assistance of LLM coding tools, with architecture, review, and verification guided by the author.
