@@ -1,11 +1,11 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/attune-provider-api",
-    "crates/attune-platform",
-    "crates/attune-core",
-    "crates/attune-providers",
-    "crates/attune-cli",
+    "crates/rigmeld-provider-api",
+    "crates/rigmeld-platform",
+    "crates/rigmeld-core",
+    "crates/rigmeld-providers",
+    "crates/rigmeld-cli",
 ]
 
 [workspace.package]
@@ -14,10 +14,10 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
-attune-provider-api = { path = "crates/attune-provider-api" }
-attune-platform = { path = "crates/attune-platform" }
-attune-core = { path = "crates/attune-core" }
-attune-providers = { path = "crates/attune-providers" }
+rigmeld-provider-api = { path = "crates/rigmeld-provider-api" }
+rigmeld-platform = { path = "crates/rigmeld-platform" }
+rigmeld-core = { path = "crates/rigmeld-core" }
+rigmeld-providers = { path = "crates/rigmeld-providers" }
 
 async-trait = "0.1"
 chrono = { version = "0.4", features = ["serde"] }

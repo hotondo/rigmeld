@@ -1,0 +1,33 @@
+[package]
+name = "rigmeld-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Cross-platform CLI frontend for Rigmeld"
+
+[[bin]]
+name = "rigmeld"
+path = "src/main.rs"
+
+[[bin]]
+name = "rigm"
+path = "src/bin/rigm.rs"
+
+[dependencies]
+rigmeld-core.workspace = true
+rigmeld-platform.workspace = true
+rigmeld-provider-api.workspace = true
+rigmeld-providers.workspace = true
+clap.workspace = true
+comfy-table.workspace = true
+console.workspace = true
+indicatif.workspace = true
+miette.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
