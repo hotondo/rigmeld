@@ -1,0 +1,122 @@
+# Built-in Canonical Tool Catalog: CLI utilities
+
+[tools.ripgrep]
+display_name = "ripgrep"
+aliases = ["rg"]
+binaries = ["rg"]
+version_args = ["--version"]
+[tools.ripgrep.managers]
+winget = "BurntSushi.ripgrep.MSVC"
+scoop = "ripgrep"
+choco = "ripgrep"
+pacman = "ripgrep"
+mise = "ripgrep"
+
+[tools.fd]
+display_name = "fd"
+binaries = ["fd", "fdfind"]
+version_args = ["--version"]
+[tools.fd.managers]
+winget = "sharkdp.fd"
+scoop = "fd"
+choco = "fd"
+pacman = "fd"
+mise = "fd"
+
+[tools.bat]
+display_name = "bat"
+binaries = ["bat", "batcat"]
+version_args = ["--version"]
+[tools.bat.managers]
+winget = "sharkdp.bat"
+scoop = "bat"
+choco = "bat"
+pacman = "bat"
+mise = "bat"
+
+[tools.fzf]
+display_name = "fzf"
+binaries = ["fzf"]
+version_args = ["--version"]
+[tools.fzf.managers]
+winget = "junegunn.fzf"
+scoop = "fzf"
+choco = "fzf"
+pacman = "fzf"
+mise = "fzf"
+
+[tools.jq]
+display_name = "jq"
+binaries = ["jq"]
+version_args = ["--version"]
+[tools.jq.managers]
+winget = "jqlang.jq"
+scoop = "jq"
+choco = "jq"
+pacman = "jq"
+mise = "jq"
+
+[tools.starship]
+display_name = "Starship"
+binaries = ["starship"]
+version_args = ["--version"]
+[tools.starship.managers]
+winget = "Starship.Starship"
+scoop = "starship"
+choco = "starship"
+pacman = "starship"
+mise = "starship"
+
+[tools.gh]
+display_name = "GitHub CLI"
+binaries = ["gh"]
+version_args = ["--version"]
+[tools.gh.managers]
+winget = "GitHub.cli"
+scoop = "gh"
+choco = "gh"
+pacman = "github-cli"
+mise = "gh"
+
+[tools.just]
+display_name = "just"
+binaries = ["just"]
+version_args = ["--version"]
+[tools.just.managers]
+winget = "Casey.Just"
+scoop = "just"
+choco = "just"
+pacman = "just"
+mise = "just"
+
+[tools.delta]
+display_name = "git-delta"
+binaries = ["delta"]
+version_args = ["--version"]
+[tools.delta.managers]
+winget = "dandavison.delta"
+scoop = "delta"
+choco = "delta"
+pacman = "git-delta"
+mise = "delta"
+
+[tools.eza]
+display_name = "eza"
+binaries = ["eza"]
+version_args = ["--version"]
+[tools.eza.managers]
+winget = "eza-community.eza"
+scoop = "eza"
+pacman = "eza"
+mise = "eza"
+
+[tools.zoxide]
+display_name = "zoxide"
+binaries = ["zoxide"]
+version_args = ["--version"]
+[tools.zoxide.managers]
+winget = "ajeetdsouza.zoxide"
+scoop = "zoxide"
+choco = "zoxide"
+pacman = "zoxide"
+mise = "zoxide"

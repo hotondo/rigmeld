@@ -1,0 +1,67 @@
+# Built-in Canonical Tool Catalog: Language runtimes & ecosystems
+
+[tools.python]
+display_name = "Python"
+binaries = ["python", "python3"]
+version_args = ["--version"]
+[tools.python.managers]
+winget = "Python.Python.3.12"
+scoop = "python"
+choco = "python"
+pacman = "python"
+mise = "python"
+uv = "python"
+
+[tools.node]
+display_name = "Node.js"
+aliases = ["nodejs"]
+binaries = ["node"]
+version_args = ["--version"]
+[tools.node.managers]
+winget = "OpenJS.NodeJS.LTS"
+scoop = "nodejs-lts"
+choco = "nodejs-lts"
+pacman = "nodejs"
+mise = "node"
+
+[tools.rust]
+display_name = "Rust (rustup)"
+binaries = ["rustc", "cargo"]
+version_args = ["--version"]
+[tools.rust.managers]
+winget = "Rustlang.Rustup"
+scoop = "rustup"
+choco = "rustup.install"
+pacman = "rustup"
+mise = "rust"
+
+[tools.go]
+display_name = "Go"
+aliases = ["golang"]
+binaries = ["go"]
+version_args = ["version"]
+[tools.go.managers]
+winget = "GoLang.Go"
+scoop = "go"
+choco = "golang"
+pacman = "go"
+mise = "go"
+
+[tools.ruff]
+display_name = "Ruff"
+binaries = ["ruff"]
+version_args = ["--version"]
+[tools.ruff.managers]
+scoop = "ruff"
+pacman = "ruff"
+uv = "ruff"
+mise = "ruff"
+
+[tools.typescript]
+display_name = "TypeScript"
+binaries = ["tsc"]
+version_args = ["--version"]
+[tools.typescript.managers]
+npm = "typescript"
+bun = "typescript"
+pacman = "typescript"

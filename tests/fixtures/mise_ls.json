@@ -1,0 +1,28 @@
+{
+  "node": [
+    {
+      "version": "22.11.0",
+      "requested_version": "22",
+      "install_path": "/home/dev/.local/share/mise/installs/node/22.11.0",
+      "installed": true,
+      "active": true
+    }
+  ],
+  "python": [
+    {
+      "version": "3.12.7",
+      "requested_version": "3.12",
+      "install_path": "/home/dev/.local/share/mise/installs/python/3.12.7",
+      "installed": true,
+      "active": true
+    }
+  ],
+  "ripgrep": [
+    {
+      "version": "14.1.1",
+      "install_path": "/home/dev/.local/share/mise/installs/ripgrep/14.1.1",
+      "installed": true,
+      "active": true
+    }
+  ]
+}

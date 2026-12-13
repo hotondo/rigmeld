@@ -1,0 +1,6 @@
+Name                              Id                           Version    Available  Source
+-------------------------------------------------------------------------------------------
+Git                               Git.Git                      2.47.1     2.47.1     winget
+ripgrep (MSVC)                    BurntSushi.ripgrep.MSVC      14.1.1                winget
+Microsoft Visual Studio Code      Microsoft.VisualStudioCode   1.95.3     1.96.0     winget
+Docker Desktop                    Docker.DockerDesktop         4.36.0                winget

@@ -1,0 +1,39 @@
+{
+  "buckets": [
+    {
+      "Name": "main",
+      "Source": "https://github.com/ScoopInstaller/Main",
+      "Updated": "2026-12-01T10:00:00+01:00",
+      "Manifests": 1350
+    },
+    {
+      "Name": "extras",
+      "Source": "https://github.com/ScoopInstaller/Extras",
+      "Updated": "2026-12-01T10:00:00+01:00",
+      "Manifests": 2100
+    }
+  ],
+  "apps": [
+    {
+      "Name": "ripgrep",
+      "Version": "14.1.1",
+      "Source": "main",
+      "Updated": "2026-11-20T08:15:00+01:00",
+      "Info": ""
+    },
+    {
+      "Name": "fd",
+      "Version": "10.2.0",
+      "Source": "main",
+      "Updated": "2026-11-20T08:16:00+01:00",
+      "Info": ""
+    },
+    {
+      "Name": "neovim",
+      "Version": "0.10.2",
+      "Source": "main",
+      "Updated": "2026-11-21T09:00:00+01:00",
+      "Info": ""
+    }
+  ]
+}

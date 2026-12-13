@@ -1,0 +1,69 @@
+# Built-in Canonical Tool Catalog: Core developer tools & managers
+
+[tools.git]
+display_name = "Git"
+binaries = ["git"]
+version_args = ["--version"]
+[tools.git.managers]
+winget = "Git.Git"
+scoop = "git"
+choco = "git"
+pacman = "git"
+
+[tools.neovim]
+display_name = "Neovim"
+binaries = ["nvim"]
+version_args = ["--version"]
+[tools.neovim.managers]
+winget = "Neovim.Neovim"
+scoop = "neovim"
+choco = "neovim"
+pacman = "neovim"
+mise = "neovim"
+
+[tools.docker-desktop]
+display_name = "Docker Desktop"
+binaries = ["docker"]
+version_args = ["--version"]
+[tools.docker-desktop.managers]
+winget = "Docker.DockerDesktop"
+choco = "docker-desktop"
+
+[tools.vscode]
+display_name = "Visual Studio Code"
+binaries = ["code"]
+version_args = ["--version"]
+[tools.vscode.managers]
+winget = "Microsoft.VisualStudioCode"
+scoop = "vscode"
+choco = "vscode"
+pacman = "code"
+
+[tools.mise]
+display_name = "mise-en-place"
+binaries = ["mise"]
+version_args = ["--version"]
+[tools.mise.managers]
+winget = "jdx.mise"
+scoop = "mise"
+pacman = "mise"
+
+[tools.uv]
+display_name = "uv"
+binaries = ["uv", "uvx"]
+version_args = ["--version"]
+[tools.uv.managers]
+winget = "astral-sh.uv"
+scoop = "uv"
+pacman = "uv"
+mise = "uv"
+
+[tools.bun]
+display_name = "Bun"
+binaries = ["bun", "bunx"]
+version_args = ["--version"]
+[tools.bun.managers]
+winget = "Oven-sh.Bun"
+scoop = "bun"
+mise = "bun"
+npm = "bun"

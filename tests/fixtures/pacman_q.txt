@@ -1,0 +1,7 @@
+base 3-2
+fd 10.2.0-1
+git 2.47.1-1
+neovim 0.10.2-1
+pacman 7.0.0.r6.gc685ae6-1
+python 3.12.7-1
+ripgrep 14.1.1-1

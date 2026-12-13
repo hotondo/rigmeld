@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "typescript": {
+      "version": "5.7.2",
+      "overridden": false
+    },
+    "prettier": {
+      "version": "3.4.2",
+      "overridden": false
+    }
+  }
+}

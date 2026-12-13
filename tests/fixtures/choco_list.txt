@@ -1,0 +1,4 @@
+chocolatey|2.4.0
+ripgrep|14.1.0
+fd|10.2.0
+git|2.47.0
