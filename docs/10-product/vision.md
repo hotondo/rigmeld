@@ -1,7 +1,7 @@
 ---
 id: TCD-0001
-title: "Attune Vision Description"
-revision: 1
+title: "Rigmeld Vision Description"
+revision: 2
 status: approved
 ---
 
@@ -9,13 +9,14 @@ status: approved
 | -------- | ---------- | ----------------- |
 | 0        | 2026-12-13 | Baseline Document     |
 | 1        | 2026-12-13 | Named the tool Attune |
+| 2        | 2026-12-13 | Renamed tool to Rigmeld (short CLI: `rigm`) |
 <!-- zen:cols=124,149,311 -->
 
-# Attune Vision
+# Rigmeld Vision
 
 ## Vision Statement
 
-Build **Attune**, a cross-platform CLI tool that analyzes, provisions, and maintains consistent development environments across heterogeneous machines — such as a corporate Windows laptop, a personal Windows desktop, and a personal Arch Linux workstation — by orchestrating the native and ecosystem package managers already in use rather than replacing them.
+Build **Rigmeld** (`rigm`), a cross-platform CLI tool that analyzes, provisions, and maintains consistent development environments across heterogeneous machines — such as a corporate Windows laptop, a personal Windows desktop, and a personal Arch Linux workstation — by orchestrating the native and ecosystem package managers already in use rather than replacing them.
 
 ## The Problem
 
@@ -59,7 +60,7 @@ Evolve how tools are managed over time without manual cleanup guesswork:
 
 ## Non-Goals
 
-- **Not a new package manager:** Attune coordinates existing package and version managers; it does not host packages or replace their registries.
+- **Not a new package manager:** Rigmeld coordinates existing package and version managers; it does not host packages or replace their registries.
 - **Not a hermetic/immutable OS builder:** It does not aim to replicate Nix-style bit-for-bit system isolation where full machine ownership is required.
 - **Not an MDM or corporate IT replacement:** It coexists with enterprise-managed software rather than trying to override or bypass organizational controls.
 

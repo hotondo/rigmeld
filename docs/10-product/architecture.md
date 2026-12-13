@@ -1,7 +1,7 @@
 ---
 id: TCD-0002
-title: "Attune Architecture Proposal"
-revision: 1
+title: "Rigmeld Architecture Proposal"
+revision: 2
 status: draft
 ---
 
@@ -9,12 +9,13 @@ status: draft
 | -------- | ---------- | -------------------------------- |
 | 0        | 2026-12-13 | Initial Architecture Proposal    |
 | 1        | 2026-12-13 | Named the tool Attune            |
+| 2        | 2026-12-13 | Renamed tool to Rigmeld (igm) |
 
-# Attune Architecture Proposal
+# Rigmeld Architecture Proposal
 
 ## 1. Executive Summary & Architectural Philosophy
 
-This document proposes the technical architecture for **Attune**, the cross-platform environment provisioning CLI described in [vision.md](file:///E:/Dev/CodeForge/distillery/docs/10-product/vision.md).
+This document proposes the technical architecture for **Rigmeld**, the cross-platform environment provisioning CLI described in [vision.md](file:///E:/Dev/CodeForge/distillery/docs/10-product/vision.md).
 
 The core architectural thesis is to build a **brownfield-aware, resource-oriented state reconciler** distributed as a **single, zero-dependency native binary**. Rather than acting as a linear setup script or a hermetic package manager, the tool operates on an **Observe → Normalize → Diff → Plan → Preview → Execute → Verify** loop that delegates actual installation and lifecycle operations to existing native and ecosystem package managers (`scoop`, `winget`, `choco`, `pacman`, `mise`, `uv`, `npm`, `bun`, and future adapters).
 
@@ -460,7 +461,7 @@ pub trait Provider: Send + Sync {
 A modular **Cargo Workspace** cleanly separates domain logic from OS/provider side effects, enabling deterministic unit testing and straightforward future extensions.
 
 ```text
-attune/
+rigmeld/
 ├── Cargo.toml                        # Workspace root
 ├── docs/
 │   └── 10-product/
@@ -471,12 +472,12 @@ attune/
 │   ├── runtimes.toml
 │   └── cli.toml
 ├── crates/
-│   ├── attune-cli/                   # Thin CLI binary entrypoint (`attune`), commands, human/JSON renderers
+│   ├── rigmeld-cli/                   # Thin CLI binary entrypoint (`rigmeld`, short alias `rigm`), commands, human/JSON renderers
 │   │   └── src/
 │   │       ├── main.rs
 │   │       ├── commands/             # inspect, status, plan, apply, migrate, doctor, adopt
 │   │       └── render/               # tables, diff views, JSON formatter
-│   ├── attune-core/                  # Pure domain model, reconciler, DAG planner, migration engine
+│   ├── rigmeld-core/                  # Pure domain model, reconciler, DAG planner, migration engine
 │   │   └── src/
 │   │       ├── model/                # ResourceSpec, ObservedItem, DriftItem, ExecutionPlan
 │   │       ├── config/               # Layered TOML loader, profile resolver, schema export
@@ -486,8 +487,8 @@ attune/
 │   │       ├── planner/              # DAG construction, bootstrap edges, migration state machine
 │   │       ├── executor/             # Lock-aware concurrent runner & post-apply verifier
 │   │       └── ledger/               # Local SQLite/JSONL audit log & state tracking
-│   ├── attune-provider-api/          # Provider trait, capability flags, CommandRunner trait
-│   ├── attune-providers/             # Concrete manager adapters
+│   ├── rigmeld-provider-api/          # Provider trait, capability flags, CommandRunner trait
+│   ├── rigmeld-providers/             # Concrete manager adapters
 │   │   └── src/
 │   │       ├── scoop.rs
 │   │       ├── winget.rs
@@ -497,7 +498,7 @@ attune/
 │   │       ├── uv.rs
 │   │       ├── npm.rs
 │   │       └── bun.rs
-│   └── attune-platform/              # OS-specific probes (PATH, symlinks, Windows Registry, UAC/sudo)
+│   └── rigmeld-platform/              # OS-specific probes (PATH, symlinks, Windows Registry, UAC/sudo)
 │       └── src/
 │           ├── windows.rs
 │           └── linux.rs
@@ -546,22 +547,22 @@ flowchart LR
 
 1. **Beyond Packages: Dotfiles, Env Vars, Shell Hooks & System Settings**
    - *Prediction*: Managing tools without their configs (`~/.gitconfig`, `starship.toml`, PowerShell `$PROFILE`, `PATH` ordering, systemd user units, Windows Terminal settings) leaves half the environment drifting.
-   - *Architectural Hook*: `attune-core` reconciles generic `Resource` items (`ResourceKind::Package` first), allowing future `ResourceKind::ConfigFile` (or a `chezmoi`/`stow` provider adapter), `ResourceKind::EnvVar`, and `ResourceKind::ShellInit` to reuse the exact same layering, diffing, scoping, and DAG execution pipeline.
+   - *Architectural Hook*: `rigmeld-core` reconciles generic `Resource` items (`ResourceKind::Package` first), allowing future `ResourceKind::ConfigFile` (or a `chezmoi`/`stow` provider adapter), `ResourceKind::EnvVar`, and `ResourceKind::ShellInit` to reuse the exact same layering, diffing, scoping, and DAG execution pipeline.
 
 2. **Interactive Brownfield Triage TUI & Guided Adoption**
    - *Prediction*: On a 3-year-old corporate laptop with 80+ installed tools, editing TOML by hand to decide what to adopt, migrate, or ignore is tedious.
-   - *Architectural Hook*: Because `attune-core` is a library decoupled from CLI rendering, a `ratatui`-based interactive wizard (`attune triage`) can sit directly atop `Discovery` and `Config` to let users interactively tag discovered items (`[a]dopt`, `[m]igrate`, `[i]gnore`) and write clean TOML back to their profile.
+   - *Architectural Hook*: Because `rigmeld-core` is a library decoupled from CLI rendering, a `ratatui`-based interactive wizard (`rigmeld triage`) can sit directly atop `Discovery` and `Config` to let users interactively tag discovered items (`[a]dopt`, `[m]igrate`, `[i]gnore`) and write clean TOML back to their profile.
 
 3. **Additional OSes & User-Defined Provider Plugins**
    - *Prediction*: Users will want `brew` (macOS/Linux), `apt`/`dnf`/`flatpak`, `paru`/`yay` (AUR), `cargo`, `pipx`, `dotnet tool`, or internal corporate artifact managers.
-   - *Architectural Hook*: `attune-provider-api` isolates the `Provider` trait. Beyond compiled built-in providers, the engine can later load **declarative TOML command providers** (defining list/install/uninstall commands + regex/JSON parsers) or **JSON-RPC / WASM plugins** without modifying core code.
+   - *Architectural Hook*: `rigmeld-provider-api` isolates the `Provider` trait. Beyond compiled built-in providers, the engine can later load **declarative TOML command providers** (defining list/install/uninstall commands + regex/JSON parsers) or **JSON-RPC / WASM plugins** without modifying core code.
 
 4. **Project/Workspace-Aware `doctor` Mode**
-   - *Prediction*: Users will want to run `attune doctor` inside a Git repository and have it inspect `mise.toml`, `.tool-versions`, `pyproject.toml`, or `package.json` to verify the machine satisfies project requirements without polluting global state.
+   - *Prediction*: Users will want to run `rigmeld doctor` inside a Git repository and have it inspect `mise.toml`, `.tool-versions`, `pyproject.toml`, or `package.json` to verify the machine satisfies project requirements without polluting global state.
    - *Architectural Hook*: The `Config & Profile Resolver` can accept transient, read-only workspace overlays merged on top of the active machine profile.
 
 5. **Cross-Machine Snapshots & Fleet Diffing**
-   - *Prediction*: Developers with 3+ machines will want to compare their actual environments (`attune diff work-windows.snapshot.json private-arch.snapshot.json`) or share a team baseline.
+   - *Prediction*: Developers with 3+ machines will want to compare their actual environments (`rigmeld diff work-windows.snapshot.json private-arch.snapshot.json`) or share a team baseline.
    - *Architectural Hook*: `MachineSnapshot` is immutable, canonicalized, and JSON-serializable from day one, enabling offline comparison, drift auditing, and team onboarding templates.
 
 6. **OS Snapshot / Restore-Point Integration**
@@ -574,7 +575,7 @@ flowchart LR
 
 ### Architectural Invariants to Protect Early
 To ensure these future extensions remain additive rather than disruptive, the initial implementation should preserve five invariants:
-1. **Never couple `attune-core` to CLI I/O** (all prompts, tables, and spinners live in `attune-cli`).
+1. **Never couple `rigmeld-core` to CLI I/O** (all prompts, tables, and spinners live in `rigmeld-cli`).
 2. **Never execute subprocesses directly inside providers** (always go through the injectable `CommandRunner` trait).
 3. **Keep `MachineSnapshot` and `ExecutionPlan` serializable and versioned** from v0.1.
 4. **Separate canonical tool identity from provider-specific package coordinates** (never hardcode `winget` or `scoop` IDs as primary keys in core logic).
