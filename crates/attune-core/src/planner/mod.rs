@@ -428,8 +428,8 @@ impl Planner {
         }
 
         // 2. Ensure provider-level prerequisites (e.g. scoop buckets).
-        if let Some(cfg) = desired.managers.get(provider_id) {
-            if !cfg.buckets.is_empty() || !cfg.extra.is_empty() {
+        if let Some(cfg) = desired.managers.get(provider_id)
+            && (!cfg.buckets.is_empty() || !cfg.extra.is_empty()) {
                 let prereq_id = format!("prereq:{provider_id}");
                 let existed = dag.node_by_id.contains_key(&prereq_id);
                 let priv_level = Self::provider_privilege(provider_id, providers);
@@ -444,14 +444,12 @@ impl Planner {
                     rollback: None,
                     migration_strategy: None,
                 });
-                if !existed {
-                    if let Some(b_idx) = dep_node {
+                if !existed
+                    && let Some(b_idx) = dep_node {
                         dag.add_edge(b_idx, prereq_idx, "bootstrap before prerequisites");
                     }
-                }
                 dep_node = Some(prereq_idx);
             }
-        }
 
         dep_node
     }

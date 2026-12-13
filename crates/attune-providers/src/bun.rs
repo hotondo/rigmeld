@@ -21,18 +21,19 @@ pub fn parse_bun_pm_ls(output: &str) -> Vec<RawInstalledPackage> {
             continue;
         }
         // Split on the LAST '@' to support scoped packages like `@biomejs/biome@1.9.4`.
-        if let Some((name, ver)) = cleaned.rsplit_once('@') {
-            if !name.is_empty() && !ver.is_empty() {
-                pkgs.push(RawInstalledPackage {
-                    provider_id: "bun".into(),
-                    package_id: name.to_string(),
-                    display_name: Some(name.to_string()),
-                    version: Some(ver.to_string()),
-                    source: Some("bun".into()),
-                    binary_paths: Vec::new(),
-                    system_wide: false,
-                });
-            }
+        if let Some((name, ver)) = cleaned.rsplit_once('@')
+            && !name.is_empty()
+            && !ver.is_empty()
+        {
+            pkgs.push(RawInstalledPackage {
+                provider_id: "bun".into(),
+                package_id: name.to_string(),
+                display_name: Some(name.to_string()),
+                version: Some(ver.to_string()),
+                source: Some("bun".into()),
+                binary_paths: Vec::new(),
+                system_wide: false,
+            });
         }
     }
     pkgs
@@ -65,6 +66,9 @@ impl Provider for BunProvider {
         let req = CommandRequest::new("bun").args(["pm", "ls", "-g"]);
         let out = ctx.runner.run(&req).await?;
         if !out.is_success() {
+            if out.stderr.contains("No package.json was found") {
+                return Ok(Vec::new());
+            }
             return Err(ProviderError::CommandFailed {
                 command: req.display_command(),
                 exit_code: out.exit_code,

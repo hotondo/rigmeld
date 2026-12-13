@@ -69,20 +69,17 @@ impl VersionConstraint {
             return true;
         }
         // Prefix match for major or major.minor (e.g. "3.12" -> "3.12.4", "22" -> "22.1.0")
-        if got.starts_with(want) {
-            if let Some(next_ch) = got[want.len()..].chars().next() {
-                if next_ch == '.' || next_ch == '-' || next_ch == '+' {
+        if got.starts_with(want)
+            && let Some(next_ch) = got[want.len()..].chars().next()
+                && (next_ch == '.' || next_ch == '-' || next_ch == '+') {
                     return true;
                 }
-            }
-        }
         // Only treat as a semver range when explicit range operators are present
         let has_range_op = want.contains(['^', '~', '>', '<', '=', ',', '*']);
-        if has_range_op {
-            if let (Ok(req), Ok(ver)) = (semver::VersionReq::parse(want), parse_loose_semver(got)) {
+        if has_range_op
+            && let (Ok(req), Ok(ver)) = (semver::VersionReq::parse(want), parse_loose_semver(got)) {
                 return req.matches(&ver);
             }
-        }
         false
     }
 }

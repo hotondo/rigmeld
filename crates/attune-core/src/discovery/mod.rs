@@ -109,16 +109,20 @@ impl DiscoveryEngine {
             .collect();
 
         // 2. Correlate PATH binaries with ObservedItems & detect manual/unmanaged binaries.
+        // Group by (canonical_id, binary_name) so e.g. `cargo` is only compared against `cargo`, not `rustc`.
         let mut path_shadows = Vec::new();
-        let mut bins_by_canonical: BTreeMap<String, Vec<&DiscoveredBinary>> = BTreeMap::new();
+        let mut bins_by_key: BTreeMap<(String, String), Vec<&DiscoveredBinary>> = BTreeMap::new();
 
         for bin in &path_binaries {
             if let Some(cid) = catalog.reverse_resolve_binary(&bin.name) {
-                bins_by_canonical.entry(cid).or_default().push(bin);
+                bins_by_key
+                    .entry((cid, bin.name.to_lowercase()))
+                    .or_default()
+                    .push(bin);
             }
         }
 
-        for (cid, mut bins) in bins_by_canonical {
+        for ((cid, _bin_name), mut bins) in bins_by_key {
             bins.sort_by_key(|b| b.path_order);
 
             // Track which origins appear in PATH order for shadow detection.
@@ -230,8 +234,8 @@ impl DiscoveryEngine {
             .collect();
 
         for app in &system_apps {
-            if let Some(cid) = catalog.reverse_resolve_display_name(&app.display_name) {
-                if !owned_canonicals.contains(&cid) {
+            if let Some(cid) = catalog.reverse_resolve_display_name(&app.display_name)
+                && !owned_canonicals.contains(&cid) {
                     items.push(ObservedItem {
                         canonical_id: Some(cid),
                         raw_name: app.display_name.clone(),
@@ -248,7 +252,6 @@ impl DiscoveryEngine {
                         },
                     });
                 }
-            }
         }
 
         MachineSnapshot {

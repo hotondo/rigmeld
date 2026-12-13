@@ -167,11 +167,10 @@ impl ToolCatalog {
         if let Some(inline) = spec.manager_overrides.get(provider_id) {
             return inline.clone();
         }
-        if let Some(entry) = self.get(&spec.id) {
-            if let Some(mapped) = entry.managers.get(provider_id) {
+        if let Some(entry) = self.get(&spec.id)
+            && let Some(mapped) = entry.managers.get(provider_id) {
                 return mapped.clone();
             }
-        }
         // Fallback: use the canonical ID itself as the package ID.
         spec.id.clone()
     }

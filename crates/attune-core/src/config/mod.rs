@@ -1,5 +1,5 @@
 use crate::catalog::ToolCatalog;
-use crate::error::{CoreError, CoreResult};
+use crate::error::{ConfigParseError, CoreError, CoreResult};
 use crate::model::{
     DesiredState, ManagementPolicy, ResourceKind, ResourceSpec, SCHEMA_VERSION, VersionConstraint,
 };
@@ -171,12 +171,12 @@ impl ConfigResolver {
 
         toml::from_str::<ManifestLayer>(&content).map_err(|err| {
             let span = err.span().map(|r| SourceSpan::from(r.start..r.end));
-            CoreError::ConfigParse {
+            CoreError::ConfigParse(Box::new(ConfigParseError {
                 path: path.to_path_buf(),
                 message: err.message().to_string(),
                 src: NamedSource::new(path.display().to_string(), content),
                 span,
-            }
+            }))
         })
     }
 

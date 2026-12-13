@@ -117,6 +117,33 @@ impl CommandRunner for TokioCommandRunner {
             sudo_args.push(req.program.clone());
             sudo_args.extend(req.args.iter().cloned());
             ("sudo".to_string(), sudo_args)
+        } else if cfg!(windows) {
+            if let Some(resolved) = self.which(&req.program).await {
+                let ext = resolved
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .map(|e| e.to_ascii_lowercase());
+                match ext.as_deref() {
+                    Some("cmd") | Some("bat") => {
+                        let mut cmd_args = Vec::with_capacity(req.args.len() + 2);
+                        cmd_args.push("/C".to_string());
+                        cmd_args.push(resolved.to_string_lossy().into_owned());
+                        cmd_args.extend(req.args.iter().cloned());
+                        ("cmd".to_string(), cmd_args)
+                    }
+                    Some("ps1") => {
+                        let mut ps_args = Vec::with_capacity(req.args.len() + 3);
+                        ps_args.push("-NoProfile".to_string());
+                        ps_args.push("-File".to_string());
+                        ps_args.push(resolved.to_string_lossy().into_owned());
+                        ps_args.extend(req.args.iter().cloned());
+                        ("pwsh".to_string(), ps_args)
+                    }
+                    _ => (resolved.to_string_lossy().into_owned(), req.args.clone()),
+                }
+            } else {
+                (req.program.clone(), req.args.clone())
+            }
         } else {
             (req.program.clone(), req.args.clone())
         };
@@ -159,17 +186,26 @@ impl CommandRunner for TokioCommandRunner {
         // Resolve via PATH environment variable without spawning a subprocess.
         let path_var = std::env::var_os("PATH")?;
         for dir in std::env::split_paths(&path_var) {
-            let candidate = dir.join(program);
-            if candidate.is_file() {
-                return Some(candidate);
-            }
             #[cfg(windows)]
             {
+                // On Windows, prefer executable extensions over extensionless Unix shell shims
+                // (e.g. `scoop.cmd`/`npm.cmd` over extensionless bash shims `scoop`/`npm`).
                 for ext in ["exe", "cmd", "bat", "ps1"] {
                     let with_ext = dir.join(format!("{program}.{ext}"));
                     if with_ext.is_file() {
                         return Some(with_ext);
                     }
+                }
+                let candidate = dir.join(program);
+                if candidate.extension().is_some() && candidate.is_file() {
+                    return Some(candidate);
+                }
+            }
+            #[cfg(not(windows))]
+            {
+                let candidate = dir.join(program);
+                if candidate.is_file() {
+                    return Some(candidate);
                 }
             }
         }
@@ -178,12 +214,13 @@ impl CommandRunner for TokioCommandRunner {
 }
 
 type MockHandler = Box<dyn Fn(&CommandRequest) -> Option<ProviderResult<CommandOutput>> + Send + Sync>;
+type StubbedResponse = (String, Vec<String>, ProviderResult<CommandOutput>);
 
 /// Deterministic mock `CommandRunner` for unit, golden-parser, and integration tests.
 #[derive(Default)]
 pub struct MockCommandRunner {
     binaries: Mutex<BTreeMap<String, PathBuf>>,
-    responses: Mutex<Vec<(String, Vec<String>, ProviderResult<CommandOutput>)>>,
+    responses: Mutex<Vec<StubbedResponse>>,
     handlers: Mutex<Vec<MockHandler>>,
     recorded: Mutex<Vec<CommandRequest>>,
 }

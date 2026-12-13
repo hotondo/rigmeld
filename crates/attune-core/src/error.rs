@@ -5,6 +5,18 @@ use thiserror::Error;
 pub type CoreResult<T> = Result<T, CoreError>;
 
 #[derive(Debug, Error, Diagnostic)]
+#[error("failed to parse TOML configuration `{path}`: {message}")]
+#[diagnostic(code(attune::config::parse))]
+pub struct ConfigParseError {
+    pub path: PathBuf,
+    pub message: String,
+    #[source_code]
+    pub src: NamedSource<String>,
+    #[label("parse error here")]
+    pub span: Option<SourceSpan>,
+}
+
+#[derive(Debug, Error, Diagnostic)]
 pub enum CoreError {
     #[error("failed to read configuration file `{path}`: {source}")]
     #[diagnostic(code(attune::config::io))]
@@ -14,16 +26,9 @@ pub enum CoreError {
         source: std::io::Error,
     },
 
-    #[error("failed to parse TOML configuration `{path}`: {message}")]
-    #[diagnostic(code(attune::config::parse))]
-    ConfigParse {
-        path: PathBuf,
-        message: String,
-        #[source_code]
-        src: NamedSource<String>,
-        #[label("parse error here")]
-        span: Option<SourceSpan>,
-    },
+    #[error(transparent)]
+    #[diagnostic(transparent)]
+    ConfigParse(#[from] Box<ConfigParseError>),
 
     #[error("cyclic `extends` detected while loading `{path}`")]
     #[diagnostic(code(attune::config::cycle))]

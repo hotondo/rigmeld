@@ -15,16 +15,13 @@ pub async fn detect_cli_provider(
 
     let req = CommandRequest::new(program).args(version_args.iter().copied());
     let version = match ctx.runner.run(&req).await {
-        Ok(out) if out.is_success() => {
-            let line = out
-                .stdout
-                .lines()
-                .chain(out.stderr.lines())
-                .map(str::trim)
-                .find(|l| !l.is_empty())
-                .map(String::from);
-            line
-        }
+        Ok(out) if out.is_success() => out
+            .stdout
+            .lines()
+            .chain(out.stderr.lines())
+            .map(str::trim)
+            .find(|l| !l.is_empty())
+            .map(String::from),
         _ => None,
     };
 

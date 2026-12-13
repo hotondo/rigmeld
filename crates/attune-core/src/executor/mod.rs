@@ -143,47 +143,56 @@ impl Executor {
         let mut spawned: HashSet<StepId> = HashSet::new();
 
         loop {
-            // Find any remaining steps whose prerequisites have failed -> mark BlockedByDependency
-            let mut newly_blocked = Vec::new();
-            for step_id in &remaining {
-                if spawned.contains(step_id) {
-                    continue;
-                }
-                if let Some(deps) = prereqs.get(step_id) {
-                    let has_failed_dep = deps.iter().any(|d| {
-                        matches!(
-                            completed.get(d),
-                            Some(StepOutcomeStatus::Failed | StepOutcomeStatus::BlockedByDependency)
-                        )
-                    });
-                    if has_failed_dep {
-                        newly_blocked.push(step_id.clone());
+            // Propagate BlockedByDependency transitively until fixed point before spawning ready steps
+            loop {
+                let mut newly_blocked = Vec::new();
+                for step_id in &remaining {
+                    if spawned.contains(step_id) {
+                        continue;
+                    }
+                    if let Some(deps) = prereqs.get(step_id) {
+                        let has_failed_dep = deps.iter().any(|d| {
+                            matches!(
+                                completed.get(d),
+                                Some(
+                                    StepOutcomeStatus::Failed
+                                        | StepOutcomeStatus::BlockedByDependency
+                                )
+                            )
+                        });
+                        if has_failed_dep {
+                            newly_blocked.push(step_id.clone());
+                        }
                     }
                 }
-            }
 
-            for step_id in newly_blocked {
-                remaining.remove(&step_id);
-                let provider_id = step_map
-                    .get(&step_id)
-                    .map(|s| s.provider_id.clone())
-                    .unwrap_or_default();
-                let now = Utc::now();
-                let res = StepResult {
-                    step_id: step_id.clone(),
-                    provider_id,
-                    status: StepOutcomeStatus::BlockedByDependency,
-                    command: None,
-                    exit_code: None,
-                    message: "skipped because an upstream dependency failed".into(),
-                    started_at: now,
-                    finished_at: now,
-                };
-                if let Some(ref tx) = events {
-                    let _ = tx.send(ExecutionEvent::StepFinished(res.clone()));
+                if newly_blocked.is_empty() {
+                    break;
                 }
-                completed.insert(step_id, StepOutcomeStatus::BlockedByDependency);
-                results.push(res);
+
+                for step_id in newly_blocked {
+                    remaining.remove(&step_id);
+                    let provider_id = step_map
+                        .get(&step_id)
+                        .map(|s| s.provider_id.clone())
+                        .unwrap_or_default();
+                    let now = Utc::now();
+                    let res = StepResult {
+                        step_id: step_id.clone(),
+                        provider_id,
+                        status: StepOutcomeStatus::BlockedByDependency,
+                        command: None,
+                        exit_code: None,
+                        message: "skipped because an upstream dependency failed".into(),
+                        started_at: now,
+                        finished_at: now,
+                    };
+                    if let Some(ref tx) = events {
+                        let _ = tx.send(ExecutionEvent::StepFinished(res.clone()));
+                    }
+                    completed.insert(step_id, StepOutcomeStatus::BlockedByDependency);
+                    results.push(res);
+                }
             }
 
             // Spawn all ready steps whose prerequisites are all satisfied
@@ -239,13 +248,12 @@ impl Executor {
                 break;
             }
 
-            if let Some(joined) = in_flight.join_next().await {
-                if let Ok(res) = joined {
+            if let Some(joined) = in_flight.join_next().await
+                && let Ok(res) = joined {
                     remaining.remove(&res.step_id);
                     completed.insert(res.step_id.clone(), res.status.clone());
                     results.push(res);
                 }
-            }
         }
 
         ExecutionReport {
@@ -562,8 +570,8 @@ async fn execute_single_step(
                         Some(pkg) => {
                             if let Some(ref want) = expected_version {
                                 let constraint = VersionConstraint::new(want);
-                                if let Some(ref got) = pkg.version {
-                                    if !constraint.matches(got) {
+                                if let Some(ref got) = pkg.version
+                                    && !constraint.matches(got) {
                                         return StepResult {
                                             step_id: step.id,
                                             provider_id: step.provider_id,
@@ -577,7 +585,6 @@ async fn execute_single_step(
                                             finished_at: Utc::now(),
                                         };
                                     }
-                                }
                             }
                             StepResult {
                                 step_id: step.id,

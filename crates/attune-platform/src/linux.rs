@@ -23,10 +23,10 @@ pub async fn query_pacman_owners(
 
     for line in output.stdout.lines() {
         // Format: "/usr/bin/rg is owned by ripgrep 14.1.0-1"
-        if let Some((path_part, rest)) = line.split_once(" is owned by ") {
-            if let Some(pkg_name) = rest.split_whitespace().next() {
-                owners.insert(PathBuf::from(path_part.trim()), pkg_name.to_string());
-            }
+        if let Some((path_part, rest)) = line.split_once(" is owned by ")
+            && let Some(pkg_name) = rest.split_whitespace().next()
+        {
+            owners.insert(PathBuf::from(path_part.trim()), pkg_name.to_string());
         }
     }
 
