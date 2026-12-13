@@ -1,0 +1,5 @@
+[managers]
+priority = ["scoop", "mise", "uv", "bun", "winget"]
+
+[managers.scoop]
+buckets = ["main", "extras"]

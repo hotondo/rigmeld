@@ -1,0 +1,2 @@
+[managers]
+priority = ["pacman", "mise", "uv", "bun"]

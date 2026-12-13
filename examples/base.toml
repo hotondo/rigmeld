@@ -1,0 +1,26 @@
+[meta]
+schema_version = 1
+
+[tools.ripgrep]
+groups = ["cli", "core"]
+
+[tools.fd]
+groups = ["cli", "core"]
+
+[tools.python]
+groups = ["python", "runtimes"]
+version = "3.12"
+preferred_manager = "mise"
+
+[tools.ruff]
+groups = ["python", "cli"]
+preferred_manager = "uv"
+
+[tools.node]
+groups = ["js", "runtimes"]
+version = "22"
+preferred_manager = "mise"
+
+[tools.git]
+groups = ["core"]
+policy = "adopt" # Accept preinstalled/corporate Git if present

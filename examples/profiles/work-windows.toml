@@ -1,0 +1,18 @@
+extends = ["../base.toml", "../os/windows.toml"]
+
+[profile]
+name = "work-windows"
+allow_elevation = false # Corporate laptop: never attempt admin-only installs
+
+[managers]
+priority = ["scoop", "mise", "uv", "bun", "winget"]
+
+[managers.scoop]
+buckets = ["main", "extras"]
+
+[tools.docker-desktop]
+groups = ["containers"]
+policy = "adopt" # Managed by corporate IT; detect and verify only
+
+[tools.ripgrep]
+preferred_manager = "scoop"

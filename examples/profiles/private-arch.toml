@@ -1,0 +1,12 @@
+extends = ["../base.toml", "../os/linux.toml"]
+
+[profile]
+name = "private-arch"
+allow_elevation = true
+
+[managers]
+priority = ["pacman", "mise", "uv", "bun"]
+
+[tools.neovim]
+groups = ["editor", "core"]
+preferred_manager = "pacman"
